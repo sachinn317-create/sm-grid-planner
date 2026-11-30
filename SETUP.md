@@ -33,7 +33,7 @@ Go to console.cloud.google.com, signed in with **your own** Google account.
 ### 2c. The sign-in screen
 3. Menu > **APIs & Services** > **OAuth consent screen**. (It may open as **Google Auth Platform** with a **Get started** button.)
 4. App name: `Grid Planner`. Support email: yours. Audience: **External**. Contact email: yours. Finish.
-5. Open **Audience** and press **Publish app**. The planner only asks Google for a name and an email address, so Google does not review it. If you would rather leave it in *Testing*, add Kanika, Manny and yourself under **Test users** instead.
+5. Open **Audience**. Under **Test users** press **Add users**, then add your own Google email, Kanika's and Manny's. Save. While the app is in *Testing*, only the people listed here can sign in, which suits a tool for three people. Ignore the **Publish app** button. If it is greyed out, that changes nothing: publishing would only remove the need to list test users.
 
 ### 2d. The sign-in button
 6. Open **Clients** (or **Credentials** > **Create credentials** > **OAuth client ID**). Type: **Web application**. Name: `Grid Planner web`.
@@ -89,7 +89,7 @@ New files in **Planned** take the next free Tuesday or Friday. Drag them in the 
 3. Press **Deploy**. When it finishes, copy the site address, for example `https://sm-grid-planner.vercel.app`.
 4. Back in Google (step 7): open the **Grid Planner web** client and add that address under **Authorised JavaScript origins**. No slash at the end. Save. Google can take a few minutes to accept it.
 
-To let someone else in later, or remove someone: edit `ALLOWED_EMAILS` in Vercel and **Redeploy**. Any change to these variables needs a redeploy to take effect.
+To let someone else in later: add their email to `ALLOWED_EMAILS` in Vercel and **Redeploy**, and add them under **Test users** in Google (Part 2, step 5). To remove someone, take them off `ALLOWED_EMAILS` and redeploy. Any change to these variables needs a redeploy to take effect.
 
 ---
 
@@ -110,6 +110,7 @@ The planner shows a message that names the problem. The common ones:
 | `GOOGLE_CLIENT_ID is missing` | Add it in Vercel, redeploy |
 | Google's own error "origin is not allowed" | Step 4 of Part 4: the address must match exactly, with `https://` and no trailing slash. Wait a few minutes. |
 | `is not on the access list` | Add the email to `ALLOWED_EMAILS`, redeploy |
+| Google's own screen "Access blocked" or "has not completed the Google verification process" | That person is not a test user yet. Add their email under **Test users** (Part 2, step 5). |
 | `could not find the folder` | The folder is not shared with the robot's email, or `DRIVE_FOLDER_ID` is wrong |
 | `Drive API is not switched on` | Part 2b |
 | `database table is missing` | Run `supabase.sql` (Part 1, step 2) |
