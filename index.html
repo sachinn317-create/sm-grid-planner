@@ -458,6 +458,7 @@ function makeTile(p,reelsTab){
   t.addEventListener('click',function(){if(!suppressClick)openPost(p.id);});
   t.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openPost(p.id);}});
   if(planned)attachDrag(t,p);
+  if(p.videoId)t.addEventListener('pointerenter',warmVideo);
   tiles.set(p.id,{el:t,slot:slot,note:note});
   return t;
 }
@@ -659,6 +660,11 @@ function reelPlayer(p){
   v.src=videoUrl(p);
   return v;
 }
+// Wakes the video route and its Drive login before a reel is opened, so the
+// first piece of video is not held up by that. At most once every two minutes.
+var lastWarm=0;
+function warmVideo(){var now=Date.now();if(now-lastWarm<120000||S.demo)return;lastWarm=now;
+  fetch('/api/video?warm=1',{credentials:'same-origin'}).catch(function(){});}
 function videoUrl(p){return '/api/video?id='+encodeURIComponent(p.videoId);}
 function pickFromDrive(p){openPicker(p,videoUrl(p));}
 function openPicker(p,file){
@@ -728,7 +734,7 @@ function showError(message){
 function loadState(quiet){
   return api('/api/state').then(function(d){
     S.posts=d.posts||[];S.user=d.user;S.today=d.today||S.today;S.folderUrl=d.folderUrl||'';S.notes=d.notes||[];S.demo=!!d.demo;
-    $('#gate').hidden=true;$('#app').hidden=false;renderAll();
+    $('#gate').hidden=true;$('#app').hidden=false;renderAll();warmVideo();
     if(quiet)toast('Refreshed from Drive.');
   },function(e){
     if(e.status===401)showGate(e.data&&e.data.clientId);
