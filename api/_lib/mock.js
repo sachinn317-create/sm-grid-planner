@@ -30,9 +30,12 @@ export const mockDb = {
   rows() { return [...store.rows.values()]; },
   upsert(rows) {
     for (const r of rows) {
-      const defaults = { caption: '', publish_date: null, seq: 0, kind: null, live: false, pinned: false, hidden: false, cover_url: null, approved_by: null, approved_at: null };
+      const defaults = { caption: '', publish_date: null, seq: 0, kind: null, live: false, pinned: false, hidden: false, cover_url: null, approved_by: null, approved_at: null, note: '', placeholder: false };
       store.rows.set(r.id, { ...defaults, ...(store.rows.get(r.id) || {}), ...r });
     }
+  },
+  remove(ids) {
+    for (const id of ids) { const r = store.rows.get(id); if (r && r.placeholder) store.rows.delete(id); }
   },
   cover(id, buffer) {
     store.covers.set(id, buffer);

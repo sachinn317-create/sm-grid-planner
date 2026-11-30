@@ -11,7 +11,7 @@ Keep a note open as you go. You will collect **seven values** and paste them int
 ## Part 1 · Supabase (where captions and order are saved)
 
 1. Go to supabase.com and create a **New project**. Name it `sm-grid-planner`. Pick the London region. Set a database password and keep it somewhere safe.
-2. Open **SQL Editor** > **New query**. Paste everything from the file `supabase.sql` in this repo. Press **Run**. The result should say `Grid Planner database is ready`.
+2. Open **SQL Editor** > **New query**. Paste everything from the file `supabase.sql` in this repo. Press **Run**. The result should say `Grid Planner database is ready`. The script is safe to run again, and some updates to the planner will ask you to.
 3. Open **Project Settings** > **API Keys** (on some projects this is under **API**).
    - Copy the **Project URL**. It looks like `https://abcdefgh.supabase.co`. → value 1, `SUPABASE_URL`
    - Copy the **secret key**. It starts with `sb_secret_`. On older projects it is called `service_role`. → value 2, `SUPABASE_SECRET_KEY`

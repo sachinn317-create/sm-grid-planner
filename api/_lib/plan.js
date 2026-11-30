@@ -50,17 +50,21 @@ function shape(item, row, source) {
     videoMime: item.videoMime || null,
     count: item.count || 1,
     approvedBy: row.approved_by || null,
+    placeholder: !!row.placeholder,
+    note: row.note || '',
     approvedAt: row.approved_at || null,
   };
 }
 
 export function merge(tree, rows, today) {
   const byId = new Map(rows.map((r) => [r.id, r]));
+  const planned = new Set(tree.planned.map((i) => i.id));
+  // Placeholders are slots with no Drive file yet. They live only in the database.
+  const placeholders = rows.filter((r) => r.placeholder && !planned.has(r.id));
   let last = addDays(today, -1);
   let maxSeq = 0;
-  for (const item of tree.planned) {
-    const r = byId.get(item.id);
-    if (!r) continue;
+  for (const r of rows) {
+    if (!planned.has(r.id) && !r.placeholder) continue;
     maxSeq = Math.max(maxSeq, Number(r.seq) || 0);
     if (r.publish_date && !r.live && !r.hidden && r.publish_date > last) last = r.publish_date;
   }
@@ -76,6 +80,7 @@ export function merge(tree, rows, today) {
   }
   const posts = [];
   for (const item of tree.planned) posts.push(shape(item, byId.get(item.id) || {}, 'planned'));
+  for (const r of placeholders) posts.push(shape({ id: r.id, title: 'Placeholder', kind: 'reel' }, r, 'planned'));
   tree.live.forEach((item, i) => {
     const p = shape(item, byId.get(item.id) || {}, 'live');
     p.order = i;

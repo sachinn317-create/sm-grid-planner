@@ -52,6 +52,14 @@ export async function upsertRows(rows) {
   }
 }
 
+// Only placeholder rows can be deleted. Rows for Drive files are hidden instead.
+export async function deleteRows(ids) {
+  if (!ids.length) return;
+  if (isMock()) return mockDb.remove(ids);
+  const { error } = await db().from(TABLE).delete().in('id', ids).eq('placeholder', true);
+  if (error) throw fail('Could not delete', error);
+}
+
 export async function uploadCover(id, buffer) {
   if (isMock()) return mockDb.cover(id, buffer);
   const path = id.replace(/[^A-Za-z0-9_-]/g, '') + '/' + Date.now() + '.jpg';

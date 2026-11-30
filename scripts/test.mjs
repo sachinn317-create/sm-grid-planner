@@ -154,4 +154,31 @@ await test('demo: a cover upload must be a real JPEG', async () => {
   assert.equal(s.posts.find((p) => p.id === 'mockPlanned01').customCover, true);
 });
 
+await test('placeholders join the plan, take part in slot order, and only they can be deleted', async () => {
+  const post = (body) => call('posts', { method: 'POST', headers: { host: 'planner.test' }, body });
+  assert.equal((await post({ patches: [{ id: 'ph-abc123', placeholder: true, publish_date: '2027-02-02', seq: 99, kind: 'reel' }] })).statusCode, 200);
+  assert.equal((await post({ patches: [{ id: 'ph-abc123', note: 'Post-release interview, phase 3' }] })).statusCode, 200);
+  let s = (await call('state', {})).json();
+  const ph = s.posts.find((p) => p.id === 'ph-abc123');
+  assert.ok(ph && ph.placeholder && ph.source === 'planned' && ph.cover === null);
+  assert.equal(ph.note, 'Post-release interview, phase 3');
+  assert.equal(ph.date, '2027-02-02');
+  // a Drive post cannot be turned into a placeholder or deleted
+  assert.equal((await post({ patches: [{ id: 'mockPlanned05', placeholder: true }] })).statusCode, 400);
+  assert.equal((await post({ patches: [{ id: 'mockPlanned05', remove: true }] })).statusCode, 400);
+  assert.equal((await post({ patches: [{ id: 'ph-abc123', note: 'x'.repeat(501) }] })).statusCode, 400);
+  // swap: a Drive post takes the slot, the placeholder goes
+  assert.equal((await post({ patches: [{ id: 'mockPlanned06', publish_date: '2027-02-02', seq: 99 }, { id: 'ph-abc123', remove: true }] })).statusCode, 200);
+  s = (await call('state', {})).json();
+  assert.equal(s.posts.find((p) => p.id === 'ph-abc123'), undefined);
+  assert.equal(s.posts.find((p) => p.id === 'mockPlanned06').date, '2027-02-02');
+});
+await test('a placeholder pushes the next new Drive file to a later slot', () => {
+  const tree = { planned: [{ id: 'aaaaa1', title: 'A', kind: 'reel' }], live: [] };
+  const rows = [{ id: 'ph-zzzzz', placeholder: true, publish_date: '2026-12-04', seq: 1, note: 'n' }];
+  const { posts, fresh } = merge(tree, rows, '2026-11-30');
+  assert.equal(fresh[0].publish_date, '2026-12-08');
+  assert.equal(posts.filter((p) => p.placeholder).length, 1);
+});
+
 console.log('\n' + passed + ' checks passed');

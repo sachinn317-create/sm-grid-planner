@@ -17,6 +17,10 @@ create table if not exists gp_posts (
   updated_at   timestamptz not null default now()
 );
 
+-- Added for placeholders. Safe to run on a database set up earlier.
+alter table gp_posts add column if not exists note text not null default '';
+alter table gp_posts add column if not exists placeholder boolean not null default false;
+
 -- Row-level security on, with no policies: the public keys can read and write nothing.
 -- Only the planner's server, which holds the secret key, can reach this table.
 alter table gp_posts enable row level security;

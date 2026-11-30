@@ -5,6 +5,8 @@ Plans the Instagram grid for **storyandmotion.commercial** six weeks ahead.
 - The page shows the profile at Instagram's own sizes (phone: 3 across, desktop: 4 across).
 - Drag a planned post to rearrange the grid. The posts swap publishing dates.
 - Click a post to write its caption. It saves as you type.
+- **Placeholders** hold a slot for content that does not exist yet, with a note for the team. On the Instagram view they are an empty space.
+- **Planning view** lists posts in publishing order, next one first, one card per week, and shows which weeks still have open slots.
 - Covers and reels come from a shared Google Drive folder. Nothing is posted to Instagram: copy the caption across when it is time.
 
 ## How it is put together

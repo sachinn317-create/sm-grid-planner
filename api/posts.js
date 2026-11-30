@@ -1,8 +1,9 @@
 // POST /api/posts : save changes to one or more posts.
-// Body: { patches: [ { id, caption?, publish_date?, seq?, kind?, live?, pinned?, hidden?, approved?, cover_url? } ] }
+// Body: { patches: [ { id, caption?, note?, placeholder?, publish_date?, seq?, kind?, live?, pinned?, hidden?, approved?, cover_url?, remove? } ] }
+// Placeholder ids start with "ph-". Only placeholders can be removed.
 import { handle, send, body, HttpError } from './_lib/http.js';
 import { requireUser } from './_lib/auth.js';
-import { upsertRows } from './_lib/db.js';
+import { upsertRows, deleteRows } from './_lib/db.js';
 
 const ID = /^[A-Za-z0-9_-]{5,120}$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -13,9 +14,24 @@ export default handle(['POST'], async (req, res) => {
   const { patches } = body(req);
   if (!Array.isArray(patches) || !patches.length || patches.length > 300) throw new HttpError(400, 'Nothing to save.');
   const stamp = new Date().toISOString();
+  const removes = [];
   const rows = patches.map((p) => {
     if (!p || typeof p.id !== 'string' || !ID.test(p.id)) throw new HttpError(400, 'A post id was not valid.');
+    const isPh = p.id.startsWith('ph-');
+    if (p.remove) {
+      if (!isPh) throw new HttpError(400, 'Only placeholders can be deleted. Hide a Drive post instead.');
+      removes.push(p.id);
+      return null;
+    }
     const row = { id: p.id };
+    if ('note' in p) {
+      if (typeof p.note !== 'string' || p.note.length > 500) throw new HttpError(400, 'A placeholder note was too long.');
+      row.note = p.note;
+    }
+    if ('placeholder' in p) {
+      if (!isPh) throw new HttpError(400, 'Only placeholder ids can be marked as placeholders.');
+      row.placeholder = !!p.placeholder;
+    }
     if ('caption' in p) {
       if (typeof p.caption !== 'string' || p.caption.length > 5000) throw new HttpError(400, 'A caption was too long.');
       row.caption = p.caption;
@@ -49,7 +65,8 @@ export default handle(['POST'], async (req, res) => {
     row.updated_by = user.email;
     row.updated_at = stamp;
     return row;
-  });
+  }).filter(Boolean);
   await upsertRows(rows);
-  send(res, 200, { ok: true, saved: rows.length, by: user.email, at: stamp });
+  await deleteRows(removes);
+  send(res, 200, { ok: true, saved: rows.length, removed: removes.length, by: user.email, at: stamp });
 });
