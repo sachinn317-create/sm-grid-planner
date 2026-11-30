@@ -88,7 +88,7 @@ await test('signed-out visitors get 401 and the Google client id, nothing else',
   assert.equal(res.json().clientId, 'client-123');
 });
 await test('every data route refuses signed-out and off-list visitors', async () => {
-  for (const [file, method] of [['posts', 'POST'], ['cover', 'POST'], ['img', 'GET'], ['token', 'GET']]) {
+  for (const [file, method] of [['posts', 'POST'], ['cover', 'POST'], ['img', 'GET'], ['video', 'GET']]) {
     for (const cookie of [undefined, cookieFor('stranger@example.com')]) {
       const res = await call(file, { method, headers: { host: 'planner.test', cookie }, body: { patches: [{ id: 'abcdef', caption: 'x' }], id: 'abcdef' }, query: { id: 'abcdef' } });
       assert.equal(res.statusCode, 401, file + ' should refuse');
